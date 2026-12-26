@@ -521,9 +521,9 @@ client sees it too):
   with why — `link down` (the release was skipped), `release failed`, or
   `teardown abandoned` (the close ran out of time) — and how it goes away: a
   reboot clears it, otherwise it stays until it is older than
-  `[lock] stale_age` (`pool_stale_age`) or someone runs `unlock -f`
-  (`unlock -f -p`). A lock or claim that now belongs to another owner (this
-  session's hold lapsed, e.g. it was reaped as stale and taken) is named as
+  `[lock] stale_age` (`pool_stale_age`) or someone runs `unlock -f -t <host>`
+  (`unlock -f -p -t <host>`). A lock or claim that now belongs to another owner
+  (this session's hold lapsed, e.g. it was reaped as stale and taken) is named as
   such: the close did not release it, and there is no `unlock -f` advice;
 - the test update repositories this session added, from the host's record
   of them, which has four states:

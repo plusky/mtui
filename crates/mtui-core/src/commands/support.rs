@@ -1481,7 +1481,7 @@ pub fn leftover_notices(
             };
             lines.push(format!(
                 "warning: {host}: {what} not released ({why}); unless the host reboots, it \
-                 stays until it is older than [lock] {age} or someone runs `{unlock}`"
+                 stays until it is older than [lock] {age} or someone runs `{unlock} -t {host}`"
             ));
         }
         if left.test_repos.is_left() {
@@ -1872,7 +1872,7 @@ mod tests {
             [
                 "warning: h1: operation lock not released (teardown abandoned); unless the host \
               reboots, it stays until it is older than [lock] stale_age or someone runs \
-              `unlock -f`"
+              `unlock -f -t h1`"
             ]
         );
         let one = std::collections::BTreeMap::from([(

@@ -1646,6 +1646,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- The warning about an operation lock or pool claim left on a host by
+  `remove_host`, `unload`, `quit` or a reload now names the host in the command
+  that removes it, `unlock -f -t <host>` (`unlock -f -p -t <host>`), and the
+  errors of a forced exit (a second Ctrl-C) now give their `unlock` commands
+  with `-t <host>`, to fill in. Without `-t`, `unlock -f` removes the operation
+  locks, and `unlock -f -p` the pool claims, of every enabled host of the
+  template, those of other testers too (#1332).
 - With two sessions of one process on the same Product Increment, an operation
   lock that a cut-off `add_host` of one session left on a host made `update`
   and the other operations refuse in the session that attached the host since.

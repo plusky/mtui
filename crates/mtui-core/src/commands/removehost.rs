@@ -156,7 +156,7 @@ mod tests {
 
     const LOCK_LEFT_LINK_DOWN: &str = "warning: h1: operation lock not released (link down); \
         unless the host reboots, it stays until it is older than [lock] stale_age or someone \
-        runs `unlock -f`";
+        runs `unlock -f -t h1`";
 
     /// A target over `conn` that took the operation lock.
     async fn locked(host: &str, conn: MockConnection) -> Target {
@@ -224,7 +224,7 @@ mod tests {
             out.contains(
                 "warning: h1: operation lock not released (release failed); unless the host \
                  reboots, it stays until it is older than [lock] stale_age or someone runs \
-                 `unlock -f`"
+                 `unlock -f -t h1`"
             ),
             "{out}"
         );
@@ -232,10 +232,70 @@ mod tests {
             out.contains(
                 "warning: h1: pool claim not released (release failed); unless the host \
                  reboots, it stays until it is older than [lock] pool_stale_age or someone runs \
-                 `unlock -f -p`"
+                 `unlock -f -p -t h1`"
             ),
             "{out}"
         );
+    }
+
+    /// The host is named as `-t` takes it, port included.
+    #[tokio::test]
+    async fn the_unlock_a_left_lock_asks_for_keeps_the_lock_of_another_host() {
+        use crate::commands::HostsUnlock;
+        use mtui_hosts::{POOL_LOCK_PATH, TARGET_LOCK_PATH};
+
+        const RRID: &str = "SUSE:Maintenance:1:1";
+        const NAME: &str = "h1:2222";
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let theirs = format!("{now}:alice:4242:mtui pool SUSE:Maintenance:9:9").into_bytes();
+        for path in [TARGET_LOCK_PATH, POOL_LOCK_PATH] {
+            let h1 = MockConnection::new("h1");
+            let h2 = MockConnection::new("h2").with_file(path, theirs.clone());
+            let mut left = target_with(NAME, h1.clone().failing_sftp_remove());
+            left.set_rrid(RRID);
+            if path == POOL_LOCK_PATH {
+                assert!(
+                    left.pool_claim("mtui pool SUSE:Maintenance:1:1")
+                        .await
+                        .unwrap()
+                );
+            } else {
+                left.lock("").await.unwrap();
+            }
+            let (mut session, buf) =
+                session_with_targets(RRID, vec![left, target_with("h2", h2.clone())]);
+            RemoveHost
+                .call(&mut session, &matches(&RemoveHost, &["-t", NAME]))
+                .await
+                .unwrap();
+            assert!(
+                h1.file_contents(path).is_some(),
+                "fixture must leave {path}"
+            );
+
+            session.targets_mut().add(target_with(NAME, h1.clone()));
+            let out = buf.contents();
+            let advised = out
+                .split_once("`unlock ")
+                .and_then(|(_, rest)| rest.split_once('`'))
+                .unwrap_or_else(|| panic!("no advice in {out}"))
+                .0;
+            let args: Vec<&str> = advised.split(' ').collect();
+            HostsUnlock
+                .call(&mut session, &matches(&HostsUnlock, &args))
+                .await
+                .unwrap();
+
+            assert_eq!(h1.file_contents(path), None, "`unlock {advised}`");
+            assert_eq!(
+                h2.file_contents(path).as_ref(),
+                Some(&theirs),
+                "`unlock {advised}` removed another tester's {path} on h2"
+            );
+        }
     }
 
     /// The release wedges past the budget, so the close never finishes it.
@@ -251,7 +311,7 @@ mod tests {
             out.contains(
                 "warning: h1: operation lock not released (teardown abandoned); unless the \
                  host reboots, it stays until it is older than [lock] stale_age or someone runs \
-                 `unlock -f`"
+                 `unlock -f -t h1`"
             ),
             "{out}"
         );

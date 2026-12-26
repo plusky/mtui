@@ -522,7 +522,7 @@ mod tests {
                 out.contains(&format!(
                     "warning: {host}: operation lock not released (link down); unless the \
                      host reboots, it stays until it is older than [lock] stale_age or someone \
-                     runs `unlock -f`"
+                     runs `unlock -f -t {host}`"
                 )),
                 "{out}"
             );

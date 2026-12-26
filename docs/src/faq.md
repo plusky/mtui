@@ -512,14 +512,14 @@ Ctrl-C during the **teardown** behaves the same way but cancels nothing: the
 teardown is what releases the pool claims and closes the hosts, so it always runs
 to completion. A press there warns that it is in progress, and a second one
 force-quits — leaving both the operation locks and the pool claims
-(`unlock --force` and `unlock --pool`). This holds however you asked to leave:
-Ctrl-D and a typed `quit`/`exit` dispatch the same teardown and get the same
-protection.
+(`unlock --force -t <host>` and `unlock --pool -t <host>` release them). This
+holds however you asked to leave: Ctrl-D and a typed `quit`/`exit` dispatch the
+same teardown and get the same protection.
 
 Two carve-outs. Ctrl-C during the **initial load** at startup (`-a`/`-k`/`--sut`,
 before the first prompt appears) still exits immediately, without teardown. Any
 locks or pool claims that partial load had already taken need
-`unlock --force`/`unlock --pool`, as after any crash.
+`unlock --force -t <host>`/`unlock --pool -t <host>`, as after any crash.
 
 And in a **non-interactive (piped) session** — mtui reading commands from a pipe
 rather than a terminal — there is no line editor holding the keyboard, so a

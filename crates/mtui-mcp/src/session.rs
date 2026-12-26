@@ -4219,7 +4219,8 @@ async fn teardown_unit(
             false,
             vec![format!(
                 "{prefix}: {}: still held by a running call after {secs}s; pool claims and \
-                 operation locks not released ({reaped}, or run unlock -f -p / unlock -f)",
+                 operation locks not released ({reaped}, or run `unlock -f -p -t <host>` and \
+                 `unlock -f -t <host>` for each of its hosts)",
                 unit_name(rrid)
             )],
         );
@@ -13498,8 +13499,8 @@ mod tests {
                 teardown.lines,
                 [format!(
                     "shutdown: {LOCK_RRID_A}: still held by a running call after 8s; pool \
-                     claims and operation locks not released ({reaped}, or run unlock -f -p / \
-                     unlock -f)"
+                     claims and operation locks not released ({reaped}, or run \
+                     `unlock -f -p -t <host>` and `unlock -f -t <host>` for each of its hosts)"
                 )]
             );
         }
