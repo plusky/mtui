@@ -723,11 +723,50 @@ mod tests {
             buf.contents().lines().any(|l| l
                 == "  dependencies      unknown not run: the operation lock is held by alice \
                     since Tuesday, 14.11.2023 22:13 UTC; if no other mtui is claiming it, \
-                    `unlock --force` removes it, or `[lock] stale_age` reaps it; meanwhile a \
-                    zypper probe…[truncated]"),
+                    `unlock --force -t <host>` removes it, or `[lock] stale_age` reaps it; \
+                    meanwhile a zy…[truncated]"),
             "{}",
             buf.contents()
         );
+    }
+
+    #[tokio::test]
+    async fn the_unlock_a_skipped_probe_asks_for_keeps_the_lock_of_another_host() {
+        use crate::commands::HostsUnlock;
+
+        let line = b"1700000000:alice:4242:their update\n".to_vec();
+        let locked = |name: &str| {
+            let conn = sles_mock(name, &[], "").with_file(TARGET_LOCK_PATH, line.clone());
+            let t = target(
+                name,
+                conn.clone(),
+                system("SLES", "15-SP5"),
+                Transactional::No,
+            );
+            (t, conn)
+        };
+        let ((h1, h1_conn), (h2, h2_conn)) = (locked("h1"), locked("h2"));
+        let (mut session, buf) = session_with_targets(RRID, vec![h1, h2]);
+
+        CheckHosts
+            .call(&mut session, &matches(&CheckHosts, &["-t", "h1"]))
+            .await
+            .unwrap_err();
+        let out = buf.contents();
+        let advised = out
+            .split_once("`unlock ")
+            .and_then(|(_, rest)| rest.split_once('`'))
+            .unwrap_or_else(|| panic!("no advice in {out}"))
+            .0
+            .replace("<host>", "h1");
+        let args: Vec<&str> = advised.split(' ').collect();
+        HostsUnlock
+            .call(&mut session, &matches(&HostsUnlock, &args))
+            .await
+            .unwrap();
+
+        assert_eq!(h1_conn.file_contents(TARGET_LOCK_PATH), None);
+        assert_eq!(h2_conn.file_contents(TARGET_LOCK_PATH), Some(line));
     }
 
     /// The probes stay out of the host log, which `show_log` prints and

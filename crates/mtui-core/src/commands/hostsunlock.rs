@@ -817,7 +817,7 @@ mod tests {
         HostsUnlock.call(&mut session, &args).await.unwrap();
         assert!(
             buf.contents().contains(
-                "h1: skipped, not locked by this session; check list_locks, or unlock --force"
+                "h1: skipped, not locked by this session; check list_locks, or unlock --force -t h1\n"
             ),
             "{}",
             buf.contents()
@@ -892,7 +892,7 @@ mod tests {
         HostsUnlock.call(&mut session, &args).await.unwrap();
         assert!(
             buf.contents().contains(
-                "h1: skipped, not locked by this session; check list_locks, or unlock --force"
+                "h1: skipped, not locked by this session; check list_locks, or unlock --force -t h1\n"
             ),
             "{}",
             buf.contents()

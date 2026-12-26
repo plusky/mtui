@@ -370,10 +370,10 @@ mod tests {
             "{err}"
         );
         assert!(
-            err.contains(
+            err.contains(&format!(
                 "this session's next `add_host` of the host tries again, or, where it is \
-                 attached, `unlock --pool`; "
-            ),
+                 attached, `unlock --pool -t {FULL_DISK}`; "
+            )),
             "{err}"
         );
 
@@ -396,10 +396,10 @@ mod tests {
         let (_dir, _session, healthy, err) =
             refused_over_an_empty_claim_file(|c| c.with_file(path, Vec::new())).await;
         assert!(
-            err.contains(
-                "`unlock --pool --force` removes it once the host is attached, which `add_host` \
-                 does while no update is loaded"
-            ),
+            err.contains(&format!(
+                "`unlock --pool --force -t {FULL_DISK}` removes it once the host is attached, \
+                 which `add_host` does while no update is loaded"
+            )),
             "{err}"
         );
 
