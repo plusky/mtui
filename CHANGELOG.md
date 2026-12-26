@@ -1646,6 +1646,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- After a forced abort, by a `job_cancel` or a cancelled call past its grace or
+  a panic, one host that does not finish releasing its operation lock in time no
+  longer hides the others. The whole template was reported as `lock state
+  unknown on <rrid>`, also where most of its hosts had been unlocked, or their
+  release had failed. The reply now reports the hosts that finished and names
+  the others: `lock state unknown on <host> of <rrid>`, or `lock state unknown on
+  <host>, attached with no report loaded`. Its advice is now `unlock -t <host>`,
+  as `unlock` alone also removes the reservations and testing locks of every
+  other host, and it says so (#1318).
 - With two sessions of one process on the same Product Increment, an operation
   lock that a cut-off `add_host` of one session left on a host made `update`
   and the other operations refuse in the session that attached the host since.
