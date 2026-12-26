@@ -1646,6 +1646,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- The warning for a remote lock that a teardown could not release no longer
+  says `did not succeed within <n> seconds` when the release ended with an
+  error before that: it says `remote lock release on <host> failed`. The old
+  wording stays for a release still running when its time was up. This covers
+  `quit`, `unload`, reloading a template, the close of an MCP session and a
+  load that ends while its session closes, which used to log `did not succeed
+  while closing` (#1324).
 - With two sessions of one process on the same Product Increment, an operation
   lock that a cut-off `add_host` of one session left on a host made `update`
   and the other operations refuse in the session that attached the host since.
